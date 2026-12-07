@@ -24,7 +24,7 @@ edit(
 
 # Increase the visual consistency of common cards/dialogs without changing their content or actions.
 edit(
- "app/src/main/java/id/assifa/app/Ui.kt",
+ "app/src/main/java/id/assifa/app/ScreensB.kt",
  "Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(P.card).padding(16.dp)) {",
  "Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(P.card).padding(18.dp)) {",
  "settings section cards"
