@@ -34,7 +34,7 @@ edit(
 import re
 p = Path(main)
 source = p.read_text(encoding="utf-8")
-pattern = r"            val pageDistance = .*?            \\) \\{"
+pattern = r"            val pageDistance = .*?            \) \{"
 replacement = """            val signedPageOffset = (pager.currentPage - page) + pager.currentPageOffsetFraction
             Box(
                 Modifier.fillMaxSize().graphicsLayer {
