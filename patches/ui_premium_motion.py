@@ -20,8 +20,8 @@ edit(ui,
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.toggleable
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.graphics.Brush
 ''',
 "custom switch imports")
 
