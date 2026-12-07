@@ -93,7 +93,7 @@ if "import androidx.compose.ui.semantics." not in source:
     package_index = next((i for i, line in enumerate(lines) if line.startswith("package ")), None)
     if package_index is None:
         raise SystemExit("Package declaration not found in MainActivity.kt")
-    lines.insert(package_index + 1, "\\nimport androidx.compose.ui.semantics.*\\n")
+    lines.insert(package_index + 1, "\nimport androidx.compose.ui.semantics.semantics\nimport androidx.compose.ui.semantics.contentDescription\nimport androidx.compose.ui.semantics.selected\n")
     main_activity.write_text("".join(lines), encoding="utf-8")
     print("Added Compose semantics imports.")
 else:
