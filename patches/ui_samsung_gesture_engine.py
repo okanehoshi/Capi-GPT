@@ -31,7 +31,7 @@ s, count = re.subn(
 if count != 1:
     raise SystemExit("Target not found: remove built-in pager fling engine")
 s = re.sub(
-    r"userScrollEnabled = false,\n\s*snapPositionalThreshold = 0\.14f\n\s*\),",
+    r"userScrollEnabled = (?:false|openDay == null && !diluarOpen),\n\s*snapPositionalThreshold = 0\.14f\n\s*\),",
     "userScrollEnabled = false,",
     s,
     count=1
@@ -157,19 +157,13 @@ for name in ("ScreensA.kt", "ScreensB.kt"):
     p = Path("app/src/main/java/id/assifa/app") / name
     s = p.read_text(encoding="utf-8")
     s, count = re.subn(
-        r"(?m)^(\\s*)flingBehavior = rememberSamsungOverScrollerFlingBehavior\\(\\),\\n(\\s*)Modifier\\.",
-        lambda m: m.group(2) + "modifier = Modifier.",
+        r"(?m)^(\\s*)flingBehavior = rememberSamsungOverScrollerFlingBehavior\\(\\),\\n(\\s*)Modifier\\.([^\\n]*),\\n",
+        lambda m: m.group(2) + "modifier = Modifier." + m.group(3) + ",\\n" +
+                  m.group(2) + "flingBehavior = rememberSamsungOverScrollerFlingBehavior(),\\n",
         s
     )
     if count == 0:
-        raise SystemExit("No inserted fling arguments found in " + name)
-    s, positioned = re.subn(
-        r"(?m)^(\\s*)modifier = (Modifier\\.[^\\n]*),\\n",
-        lambda m: m.group(0) + m.group(1) + "flingBehavior = rememberSamsungOverScrollerFlingBehavior(),\\n",
-        s
-    )
-    if positioned != count:
-        raise SystemExit("Could not normalize LazyColumn arguments in " + name)
+        raise SystemExit("No vertical lists found or arguments could not be normalized in " + name)
     p.write_text(s, encoding="utf-8")
     print(f"Updated: {count} vertical lists in {name}")
 
