@@ -30,23 +30,22 @@ edit(
                 snapPositionalThreshold = 0.14f""",
     "Samsung launch interpolator and responsive short-swipe threshold"
 )
-edit(
-    main,
-    """            val pageDistance = kotlin.math.abs((pager.currentPage - page) + pager.currentPageOffsetFraction)
-            Box(
-                Modifier.fillMaxSize().graphicsLayer {
-                    val distance = pageDistance.coerceIn(0f, 1f)
-                    alpha = 1f - distance * 0.10f
-                    scaleX = 1f - distance * 0.025f
-                    scaleY = 1f - distance * 0.025f
-                }""",
-    """            val signedPageOffset = (pager.currentPage - page) + pager.currentPageOffsetFraction
+# Replace the full-page scale/alpha layers with a lighter translation-only layer.
+import re
+p = Path(main)
+source = p.read_text(encoding="utf-8")
+pattern = r"            val pageDistance = kotlin\\.math\\.abs\\(\\(pager\\.currentPage - page\\) \\+ pager\\.currentPageOffsetFraction\\)\\n            Box\\(\\n                Modifier\\.fillMaxSize\\(\\)\\.graphicsLayer \\{\\n                    val distance = pageDistance\\.coerceIn\\(0f, 1f\\)\\n                    alpha = 1f - distance \\* 0\\.10f\\n                    scaleX = 1f - distance \\* 0\\.025f\\n                    scaleY = 1f - distance \\* 0\\.025f\\n                \\}\\n            \\)"
+replacement = """            val signedPageOffset = (pager.currentPage - page) + pager.currentPageOffsetFraction
             Box(
                 Modifier.fillMaxSize().graphicsLayer {
                     translationX = signedPageOffset * size.width * 0.015f
-                }""",
-    "lighter finger-follow parallax to reduce GPU layer work"
-)
+                }
+            )"""
+source, count = re.subn(pattern, lambda _: replacement, source, count=1)
+if count != 1:
+    raise SystemExit("Target not found: lighter finger-follow parallax")
+p.write_text(source, encoding="utf-8")
+print("Updated: lighter finger-follow parallax to reduce GPU layer work")
 edit(
     main,
     "beyondBoundsPageCount = 1,",
