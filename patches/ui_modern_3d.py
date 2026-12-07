@@ -33,6 +33,7 @@ edit('app/src/main/java/id/assifa/app/Ui.kt',
 // ---------- Teks ----------''',
 '''val Red = Color(0xFFEF4444)
 
+@Composable
 fun Modifier.raisedSurface(shape: Shape = RoundedCornerShape(22.dp)): Modifier =
     this.shadow(14.dp, shape, clip = false)
         .clip(shape)
