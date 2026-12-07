@@ -72,6 +72,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/ui_samsung_gesture_engine.py
 
+      - name: Rebuild all touch and scroll engines with Samsung-style controller
+        working-directory: Capi
+        run: python ../patches/samsung_touch_rebuild.py
+
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
         with:
