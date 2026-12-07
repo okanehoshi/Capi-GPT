@@ -119,11 +119,11 @@ edit('app/src/main/java/id/assifa/app/MainActivity.kt',
                 state = pager,
                 pagerSnapDistance = PagerSnapDistance.atMost(1),
                 snapAnimationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow
+                    dampingRatio = 0.92f,
+                    stiffness = 650f
                 )
             ),
-            beyondBoundsPageCount = 1,''','responsive pager physics')
+            beyondBoundsPageCount = 1,''','premium responsive pager physics')
 
 edit('app/src/main/java/id/assifa/app/MainActivity.kt',
 '''    Row(
