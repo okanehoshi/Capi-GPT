@@ -34,7 +34,7 @@ edit(
 import re
 p = Path(main)
 source = p.read_text(encoding="utf-8")
-pattern = r"            val pageDistance = kotlin\\.math\\.abs\\(\\(pager\\.currentPage - page\\) \\+ pager\\.currentPageOffsetFraction\\)\\n            Box\\(\\n                Modifier\\.fillMaxSize\\(\\)\\.graphicsLayer \\{\\n                    val distance = pageDistance\\.coerceIn\\(0f, 1f\\)\\n                    alpha = 1f - distance \\* 0\\.10f\\n                    scaleX = 1f - distance \\* 0\\.025f\\n                    scaleY = 1f - distance \\* 0\\.025f\\n                \\}\\n            \\)"
+pattern = r"            val pageDistance = .*?            \\) \\{"
 replacement = """            val signedPageOffset = (pager.currentPage - page) + pager.currentPageOffsetFraction
             Box(
                 Modifier.fillMaxSize().graphicsLayer {
