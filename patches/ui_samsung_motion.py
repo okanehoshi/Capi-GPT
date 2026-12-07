@@ -49,8 +49,8 @@ print("Updated: lighter finger-follow parallax to reduce GPU layer work")
 edit(
     main,
     "beyondBoundsPageCount = 1,",
-    "beyondBoundsPageCount = 0,",
-    "avoid composing adjacent full screens while swiping"
+    "beyondBoundsPageCount = 1,",
+    "precompose the adjacent screen for uninterrupted horizontal swipes"
 )
 edit(
     main,
