@@ -32,11 +32,19 @@ edit(
 )
 edit(
     main,
-    """                    translationX = signedPageOffset * size.width * 0.025f
-                    alpha = 1f - distance * 0.08f
-                    scaleX = 1f - distance * 0.018f
-                    scaleY = 1f - distance * 0.018f""",
-    """                    translationX = signedPageOffset * size.width * 0.015f""",
+    """            val pageDistance = kotlin.math.abs((pager.currentPage - page) + pager.currentPageOffsetFraction)
+            Box(
+                Modifier.fillMaxSize().graphicsLayer {
+                    val distance = pageDistance.coerceIn(0f, 1f)
+                    alpha = 1f - distance * 0.10f
+                    scaleX = 1f - distance * 0.025f
+                    scaleY = 1f - distance * 0.025f
+                }""",
+    """            val signedPageOffset = (pager.currentPage - page) + pager.currentPageOffsetFraction
+            Box(
+                Modifier.fillMaxSize().graphicsLayer {
+                    translationX = signedPageOffset * size.width * 0.015f
+                }""",
     "lighter finger-follow parallax to reduce GPU layer work"
 )
 edit(
