@@ -222,4 +222,4 @@ fun Modifier.samsungHorizontalPagerGestures(pager: PagerState, enabled: Boolean)
     }
 }
 """
-Path("patches/samsung_touch_rebuild.py").write_text(motion, encoding="utf-8")
+(root / "SamsungMotion.kt").write_text(motion, encoding="utf-8")
