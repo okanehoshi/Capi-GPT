@@ -50,7 +50,7 @@ jobs:
 
       - name: Apply requested app updates
         working-directory: Capi
-        run: patch -p2 --forward < ../patches/capi-update.patch
+        run: python ../patches/apply_updates.py
 
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
