@@ -88,7 +88,7 @@ edit(
 # Ensure Compose semantics APIs used by the accessible bottom navigation are imported.
 main_activity = Path("app/src/main/java/id/assifa/app/MainActivity.kt")
 source = main_activity.read_text(encoding="utf-8")
-if "import androidx.compose.ui.semantics." not in source:
+if "import androidx.compose.ui.semantics.semantics" not in source:
     lines = source.splitlines(keepends=True)
     package_index = next((i for i, line in enumerate(lines) if line.startswith("package ")), None)
     if package_index is None:
