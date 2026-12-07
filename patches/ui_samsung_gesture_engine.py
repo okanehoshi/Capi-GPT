@@ -158,9 +158,9 @@ for name in ("ScreensA.kt", "ScreensB.kt"):
     p = Path("app/src/main/java/id/assifa/app") / name
     s = p.read_text(encoding="utf-8")
     s, count = re.subn(
-        r"(?m)^(\\s*)LazyColumn\\(\\n(\\s*)Modifier\\.([^\\n]*),\\n",
-        lambda m: m.group(1) + "LazyColumn(\\n" +
-                  m.group(2) + "modifier = Modifier." + m.group(3) + ",\\n" +
+        r"(?m)^(\s*)LazyColumn\(\n(\s*)Modifier\.([^\n]*),\n",
+        lambda m: m.group(1) + "LazyColumn(\n" +
+                  m.group(2) + "modifier = Modifier." + m.group(3) + ",\n" +
                   m.group(2) + "flingBehavior = rememberSamsungOverScrollerFlingBehavior(),\\n",
         s
     )
