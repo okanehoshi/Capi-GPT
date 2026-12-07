@@ -64,6 +64,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/ui_premium_motion.py
 
+      - name: Apply Samsung-inspired motion profile
+        working-directory: Capi
+        run: python ../patches/ui_samsung_motion.py
+
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
         with:
