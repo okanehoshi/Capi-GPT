@@ -1,0 +1,173 @@
+diff --git a/capi-original/app/src/main/java/id/assifa/app/AssifaListenerService.kt b/capi-src/app/src/main/java/id/assifa/app/AssifaListenerService.kt
+index 67050b0..df7d1ec 100644
+--- a/capi-original/app/src/main/java/id/assifa/app/AssifaListenerService.kt
++++ b/capi-src/app/src/main/java/id/assifa/app/AssifaListenerService.kt
+@@ -42,6 +42,7 @@ class AssifaListenerService : NotificationListenerService() {
+     private lateinit var handler: Handler
+     private val lastId = HashMap<String, String>()
+     private val lastReplyAt = HashMap<String, Long>()
++    private val pendingReplyAt = HashMap<String, Long>()
+     private val lastAutoAt = HashMap<String, Long>()
+     private val lastSentKeyAt = HashMap<String, Long>()
+     private val recentSent = ArrayList<Pair<String, Long>>()
+@@ -109,7 +110,8 @@ class AssifaListenerService : NotificationListenerService() {
+         recentSent.removeAll { now - it.second > RECENT_SENT_MS }
+         val tn = Engine.stripFmt(text)
+         if (tn.isNotEmpty() && recentSent.any { Engine.sameText(it.first, tn) }) return
+-        if (now - (lastReplyAt[sender] ?: 0L) < COOLDOWN_MS) return
++        val lastOrPending = maxOf(lastReplyAt[sender] ?: 0L, pendingReplyAt[sender] ?: 0L)
++        if (now - lastOrPending < COOLDOWN_MS) return
+ 
+         val seen = SeenStore.lastSeen(this, sender)
+         val isNew = seen == 0L || now - seen > WELCOME_GAP_MS
+@@ -121,20 +123,26 @@ class AssifaListenerService : NotificationListenerService() {
+         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+         val wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Assifa:ReplyWakeLock")
+         wl.acquire(30000L)
+-        try {
+-            Thread.sleep(result.delayMs)   // jeda: 1 detik (Aturan, Jadwal, Stop), 3 detik (Diluar Aturan)
+-            if (sendReply(action, result.text)) {
+-                val t = System.currentTimeMillis()
+-                lastReplyAt[sender] = t
+-                lastSentKeyAt[sbn.key] = t
+-                recentSent.add(Engine.stripFmt(result.text) to t)
+-                if (result.auto) lastAutoAt[sender] = t
+-                val st = Repo.state.settings
+-                if (st.toneOn) Sound.play(this, st.tone)
++        pendingReplyAt[sender] = now
++        // Jadwalkan balasan tanpa Thread.sleep agar antrean notifikasi tetap responsif.
++        handler.postDelayed({
++            try {
++                if (sendReply(action, result.text)) {
++                    val sentAt = System.currentTimeMillis()
++                    lastReplyAt[sender] = sentAt
++                    lastSentKeyAt[sbn.key] = sentAt
++                    recentSent.add(Engine.stripFmt(result.text) to sentAt)
++                    if (result.auto) lastAutoAt[sender] = sentAt
++                    val st = Repo.state.settings
++                    if (st.toneOn) Sound.play(this, st.tone)
++                }
++            } catch (e: Exception) {
++                Log.w("Assifa", "Gagal mengirim balasan", e)
++            } finally {
++                pendingReplyAt.remove(sender)
++                if (wl.isHeld) wl.release()
+             }
+-        } finally {
+-            if (wl.isHeld) wl.release()
+-        }
++        }, result.delayMs.coerceAtLeast(0L))
+     }
+ 
+     private fun isOwnLastMessage(n: Notification): Boolean {
+diff --git a/capi-original/app/src/main/java/id/assifa/app/Engine.kt b/capi-src/app/src/main/java/id/assifa/app/Engine.kt
+index 47567eb..9f65767 100644
+--- a/capi-original/app/src/main/java/id/assifa/app/Engine.kt
++++ b/capi-src/app/src/main/java/id/assifa/app/Engine.kt
+@@ -121,6 +121,9 @@ object Engine {
+                 val stops = s.stops.filter { it.enabled && it.message.isNotBlank() }
+                 if (stops.isNotEmpty()) return Result(stops.joinToString("\n\n") { it.message.trim() }, "Stop")
+                 scheduleText(s)?.let { return Result(it, "Jadwal") }
++                // Kata pemicu adalah perintah khusus. Jangan pernah jatuh ke Diluar Aturan,
++                // meskipun belum ada jadwal aktif atau pesan Stop yang dapat dikirim.
++                return null
+             }
+ 
+             // 2) aturan
+diff --git a/capi-original/app/src/main/java/id/assifa/app/MainActivity.kt b/capi-src/app/src/main/java/id/assifa/app/MainActivity.kt
+index ad89db5..ecdca3c 100644
+--- a/capi-original/app/src/main/java/id/assifa/app/MainActivity.kt
++++ b/capi-src/app/src/main/java/id/assifa/app/MainActivity.kt
+@@ -38,7 +38,6 @@ import androidx.compose.material3.ButtonDefaults
+ import androidx.compose.material3.MaterialTheme
+ import androidx.compose.material3.TextButton
+ import androidx.compose.material3.darkColorScheme
+-import androidx.compose.material3.lightColorScheme
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
+ import androidx.compose.runtime.LaunchedEffect
+@@ -169,11 +168,9 @@ fun AssifaRoot(
+     onApplyImport: (Boolean) -> Unit,
+     onCancelImport: () -> Unit
+ ) {
+-    val dark = Repo.state.settings.dark
+-    CompositionLocalProvider(LocalPal provides (if (dark) DarkPal else LightPal)) {
++    CompositionLocalProvider(LocalPal provides DarkPal) {
+         MaterialTheme(
+-            colorScheme = if (dark) darkColorScheme(primary = DarkPal.accent, background = DarkPal.bg, surface = DarkPal.card)
+-            else lightColorScheme(primary = LightPal.accent, background = LightPal.bg, surface = LightPal.card)
++            colorScheme = darkColorScheme(primary = DarkPal.accent, background = DarkPal.bg, surface = DarkPal.card)
+         ) {
+             var splash by remember { mutableStateOf(true) }
+             LaunchedEffect(Unit) { delay(1600); splash = false }
+@@ -235,7 +232,7 @@ fun MainContent(
+         HorizontalPager(
+             state = pager,
+             userScrollEnabled = openDay == null && !diluarOpen,
+-            beyondBoundsPageCount = 4,
++            beyondBoundsPageCount = 1,
+             modifier = Modifier.weight(1f).fillMaxWidth()
+         ) { page ->
+             when (page) {
+diff --git a/capi-original/app/src/main/java/id/assifa/app/Models.kt b/capi-src/app/src/main/java/id/assifa/app/Models.kt
+index 7ad579f..5bda0d2 100644
+--- a/capi-src/app/src/main/java/id/assifa/app/Models.kt
++++ b/capi-src/app/src/main/java/id/assifa/app/Models.kt
+@@ -134,7 +134,7 @@ object Repo {
+             } ?: emptyList()
+             val so = o.optJSONObject("settings")
+             val settings = if (so == null) AppSettings() else AppSettings(
+-                dark = so.optBoolean("dark", true),
++                dark = true,
+                 tone = so.optInt("tone", 1),
+                 toneOn = so.optBoolean("toneOn", true),
+                 fallbackOn = so.optBoolean("fallbackOn", false),
+@@ -175,7 +175,7 @@ object Repo {
+         o.put("settings", JSONObject().put("dark", s.settings.dark).put("tone", s.settings.tone)
++        o.put("settings", JSONObject().put("dark", true).put("tone", s.settings.tone)
+             .put("toneOn", s.settings.toneOn).put("fallbackOn", s.settings.fallbackOn).put("trigger", s.settings.trigger))
+         o.put("tones", JSONArray().also { a ->
+@@ -248,7 +248,7 @@ object Repo {
+         update { s -> s.copy(fallbacks = s.fallbacks.map { if (it.id == id) it.copy(enabled = on) else it }) }
+ 
+     // ---------- Pengaturan ----------
+-    fun setSettings(f: (AppSettings) -> AppSettings) = update { s -> s.copy(settings = f(s.settings)) }
++    fun setSettings(f: (AppSettings) -> AppSettings) = update { s -> s.copy(settings = f(s.settings).copy(dark = true)) }
+ 
+     // ---------- Nada buatan sendiri ----------
+     fun addTone(name: String, file: String): Int {
+@@ -276,7 +276,7 @@ object Repo {
+     fun replaceAll(n: AppState) = update { s ->
+         val okTone = n.settings.tone in 0..3 || s.tones.any { it.id == n.settings.tone }
+-        n.copy(tones = s.tones, settings = n.settings.copy(tone = if (okTone) n.settings.tone else 1))
++        n.copy(tones = s.tones, settings = n.settings.copy(dark = true, tone = if (okTone) n.settings.tone else 1))
+     }
+ 
+     fun merge(n: AppState) = update { s ->
+diff --git a/capi-original/app/src/main/java/id/assifa/app/ScreensB.kt b/capi-src/app/src/main/java/id/assifa/app/ScreensB.kt
+index a520620..32f345b 100644
+--- a/capi-src/app/src/main/java/id/assifa/app/ScreensB.kt
++++ b/capi-src/app/src/main/java/id/assifa/app/ScreensB.kt
+@@ -181,18 +181,12 @@ fun PengaturanScreen(
+ 
+         item {
+             Section("Tampilan") {
+-                listOf(true to "Mode gelap", false to "Mode terang").forEach { (dark, label) ->
+-                    Row(
+-                        Modifier.fillMaxWidth().clickable(role = Role.RadioButton) { Repo.setSettings { it.copy(dark = dark) } },
+-                        verticalAlignment = Alignment.CenterVertically
+-                    ) {
+-                        RadioButton(
+-                            selected = st.dark == dark, onClick = { Repo.setSettings { it.copy(dark = dark) } },
+-                            colors = RadioButtonDefaults.colors(selectedColor = P.accent, unselectedColor = P.dim)
+-                        )
+-                        T(label, 20)
+-                    }
++                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
++                    T("Mode gelap", 20, weight = FontWeight.SemiBold)
++                    Spacer(Modifier.weight(1f))
++                    T("Selalu aktif", 16, Green, FontWeight.SemiBold)
+                 }
++                T("Mode terang telah dihapus agar tampilan tetap konsisten dan nyaman.", 15, P.dim)
+             }
+         }
