@@ -161,7 +161,7 @@ for name in ("ScreensA.kt", "ScreensB.kt"):
         r"(?m)^(\s*)LazyColumn\(\n(\s*)Modifier\.([^\n]*),\n",
         lambda m: m.group(1) + "LazyColumn(\n" +
                   m.group(2) + "modifier = Modifier." + m.group(3) + ",\n" +
-                  m.group(2) + "flingBehavior = rememberSamsungOverScrollerFlingBehavior(),\\n",
+                  m.group(2) + "flingBehavior = rememberSamsungOverScrollerFlingBehavior(),\n",
         s
     )
     if count == 0:
