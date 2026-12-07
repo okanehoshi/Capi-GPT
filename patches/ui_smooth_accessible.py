@@ -84,4 +84,19 @@ edit(
  "beyondBoundsPageCount = 0,",
  "pager memory footprint"
 )
+
+# Ensure Compose semantics APIs used by the accessible bottom navigation are imported.
+main_activity = Path("app/src/main/java/id/assifa/app/MainActivity.kt")
+source = main_activity.read_text(encoding="utf-8")
+if "import androidx.compose.ui.semantics." not in source:
+    lines = source.splitlines(keepends=True)
+    package_index = next((i for i, line in enumerate(lines) if line.startswith("package ")), None)
+    if package_index is None:
+        raise SystemExit("Package declaration not found in MainActivity.kt")
+    lines.insert(package_index + 1, "\\nimport androidx.compose.ui.semantics.*\\n")
+    main_activity.write_text("".join(lines), encoding="utf-8")
+    print("Added Compose semantics imports.")
+else:
+    print("Compose semantics imports already present.")
+
 print("Capi smooth and accessible UI update applied.")
