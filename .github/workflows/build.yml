@@ -48,6 +48,14 @@ jobs:
           test -d Capi
           test -f Capi/app/build.gradle || test -f Capi/app/build.gradle.kts
 
+      - name: Upload extracted project for source review
+        uses: actions/upload-artifact@v4
+        with:
+          name: Capi-source-review
+          path: Capi/
+          include-hidden-files: true
+          retention-days: 7
+
       - name: Build debug APK
         working-directory: Capi
         run: gradle assembleDebug --no-daemon --stacktrace
