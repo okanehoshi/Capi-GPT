@@ -82,16 +82,17 @@ if old not in s:
     raise SystemExit("Wheel list target not found")
 p.write_text(s.replace(old, new, 1), encoding="utf-8")
 
-motion = """package id.assifa.app
+motion = """@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+package id.assifa.app
 
 import android.widget.OverScroller
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -101,7 +102,6 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -133,27 +133,28 @@ fun Modifier.samsungVerticalGestures(state: LazyListState, snapToCenter: Boolean
             }
             if (dragging) {
                 val velocity = -tracker.calculateVelocity().y
-                if (abs(velocity) > 80f) {
-                    val scroller = OverScroller(context)
-                    scroller.fling(0, 0, 0, velocity.toInt(), 0, 0, Int.MIN_VALUE / 4, Int.MAX_VALUE / 4)
-                    var previousY = 0
-                    while (scroller.computeScrollOffset()) {
-                        withFrameNanos { }
-                        val y = scroller.currY
-                        val delta = (y - previousY).toFloat()
-                        previousY = y
-                        if (abs(delta) > 0.01f) {
-                            var consumed = 0f
-                            state.scroll { consumed = scrollBy(delta) }
-                            if (abs(consumed - delta) > 0.75f) scroller.forceFinished(true)
+                scope.launch {
+                    if (abs(velocity) > 80f) {
+                        val scroller = OverScroller(context)
+                        scroller.fling(0, 0, 0, velocity.toInt(), 0, 0, Int.MIN_VALUE / 4, Int.MAX_VALUE / 4)
+                        var previousY = 0
+                        while (scroller.computeScrollOffset()) {
+                            withFrameNanos { }
+                            val y = scroller.currY
+                            val delta = (y - previousY).toFloat()
+                            previousY = y
+                            if (abs(delta) > 0.01f) {
+                                val consumed = state.dispatchRawDelta(delta)
+                                if (abs(consumed - delta) > 0.75f) scroller.forceFinished(true)
+                            }
                         }
                     }
-                }
-                if (snapToCenter) {
-                    val info = state.layoutInfo
-                    val center = info.viewportSize.height / 2
-                    val nearest = info.visibleItemsInfo.minByOrNull { abs(it.offset + it.size / 2 - center) }?.index
-                    if (nearest != null) state.animateScrollToItem((nearest - 1).coerceAtLeast(0))
+                    if (snapToCenter) {
+                        val info = state.layoutInfo
+                        val center = info.viewportSize.height / 2
+                        val nearest = info.visibleItemsInfo.minByOrNull { abs(it.offset + it.size / 2 - center) }?.index
+                        if (nearest != null) state.animateScrollToItem((nearest - 1).coerceAtLeast(0))
+                    }
                 }
             }
         }
