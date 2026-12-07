@@ -52,6 +52,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/apply_updates.py
 
+      - name: Apply smooth accessible UI updates
+        working-directory: Capi
+        run: python ../patches/ui_smooth_accessible.py
+
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
         with:
