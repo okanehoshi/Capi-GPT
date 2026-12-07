@@ -47,15 +47,12 @@ edit(
 )
 edit(
     main,
+    "animationSpec = spring(dampingRatio = 0.88f, stiffness = 420f)",
     """animationSpec = tween(
                         durationMillis = 420,
                         easing = CubicBezierEasing(0.05f, 0f, 0.133333f, 0.06f)
                     )""",
-    """animationSpec = tween(
-                        durationMillis = 420,
-                        easing = CubicBezierEasing(0.05f, 0f, 0.133333f, 0.06f)
-                    )""",
-    "Samsung bottom-tab easing retained"
+    "Samsung bottom-tab transition curve"
 )
 
 # 2) Translate Samsung's SESL dialog/list-popup motion into Compose enter transitions.
@@ -89,6 +86,13 @@ fun Modifier.raisedSurface(shape: Shape = RoundedCornerShape(22.dp)): Modifier =
     "GPU-light premium card surfaces for smooth list scrolling"
 )
 
+edit(
+    ui,
+    """            animationSpec = spring(dampingRatio = 0.78f, stiffness = 520f),""",
+    """            animationSpec = tween(250, easing = CubicBezierEasing(0.22f, 0.25f, 0f, 1f)),""",
+    "Samsung elastic menu easing adapted to switch thumb"
+)
+
 # Keep the custom switch look, but reduce offscreen shadow rendering on frequently repeated rows.
 edit(
     ui,
@@ -101,6 +105,12 @@ edit(
     ".shadow(5.dp, CircleShape)",
     ".shadow(2.dp, CircleShape)",
     "lighter switch track and thumb elevation"
+)
+edit(
+    ui,
+    ".shadow(5.dp, CircleShape)",
+    ".shadow(2.dp, CircleShape)",
+    "lighter remaining switch thumb elevation"
 )
 edit(
     ui,
