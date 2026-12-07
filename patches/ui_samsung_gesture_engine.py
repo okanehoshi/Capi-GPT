@@ -153,17 +153,19 @@ private class SamsungOverScrollerFlingBehavior(context: Context) : FlingBehavior
 print("Created: Android OverScroller-backed inertial scrolling engine")
 
 # Route all ordinary vertical lists through the new OverScroller fling profile.
+# Put the named modifier first (Kotlin forbids positional args after named args).
 for name in ("ScreensA.kt", "ScreensB.kt"):
     p = Path("app/src/main/java/id/assifa/app") / name
     s = p.read_text(encoding="utf-8")
     s, count = re.subn(
-        r"(?m)^(\\s*)flingBehavior = rememberSamsungOverScrollerFlingBehavior\\(\\),\\n(\\s*)Modifier\\.([^\\n]*),\\n",
-        lambda m: m.group(2) + "modifier = Modifier." + m.group(3) + ",\\n" +
+        r"(?m)^(\\s*)LazyColumn\\(\\n(\\s*)Modifier\\.([^\\n]*),\\n",
+        lambda m: m.group(1) + "LazyColumn(\\n" +
+                  m.group(2) + "modifier = Modifier." + m.group(3) + ",\\n" +
                   m.group(2) + "flingBehavior = rememberSamsungOverScrollerFlingBehavior(),\\n",
         s
     )
     if count == 0:
-        raise SystemExit("No vertical lists found or arguments could not be normalized in " + name)
+        raise SystemExit("No LazyColumn modifier targets found in " + name)
     p.write_text(s, encoding="utf-8")
     print(f"Updated: {count} vertical lists in {name}")
 
