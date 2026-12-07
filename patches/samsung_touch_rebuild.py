@@ -60,7 +60,8 @@ for filename in ("ScreensA.kt", "ScreensB.kt"):
         pad = mm.group(1)
         expr = mm.group(2)
         new = (pad + "modifier = (" + expr + ").samsungVerticalGestures(" + state + "),\n" +
-               pad + "state = " + state + ",\n" + pad + "userScrollEnabled = false,")
+               ("" if state == "listState" else pad + "state = " + state + ",\n") +
+               pad + "userScrollEnabled = false,")
         s = s[:mi] + new + s[mi + len(old):]
         end += len(new) - len(old)
         chunk = s[start:end]
@@ -124,7 +125,7 @@ fun Modifier.samsungVerticalGestures(state: LazyListState, snapToCenter: Boolean
                 val dy = change.position.y - lastY
                 if (!dragging && abs(change.position.y - down.position.y) > slop) dragging = true
                 if (dragging && abs(dy) > 0f) {
-                    state.scroll { scrollBy(-dy) }
+                    state.dispatchRawDelta(-dy)
                     change.consume()
                 }
                 lastY = change.position.y
