@@ -24,8 +24,7 @@ edit(
                     stiffness = 420f
                 ),
                 snapPositionalThreshold = 0.18f""",
-    """                decayAnimationSpec = rememberSplineBasedDecay<Float>(),
-                snapAnimationSpec = tween(
+    """                snapAnimationSpec = tween(
                     durationMillis = 420,
                     easing = CubicBezierEasing(0.05f, 0f, 0.133333f, 0.06f)
                 ),
