@@ -40,7 +40,7 @@ replacement = """            val signedPageOffset = (pager.currentPage - page) +
                 Modifier.fillMaxSize().graphicsLayer {
                     translationX = signedPageOffset * size.width * 0.015f
                 }
-            )"""
+            ) {"""
 source, count = re.subn(pattern, lambda _: replacement, source, count=1, flags=re.S)
 if count != 1:
     raise SystemExit("Target not found: lighter finger-follow parallax")
