@@ -26,7 +26,7 @@ replace(
 
 replace(
     "app/src/main/java/id/assifa/app/MainActivity.kt",
-    "import androidx.compose.material3.lightColorScheme\\n",
+    "import androidx.compose.material3.lightColorScheme" + chr(10),
     ""
 )
 replace(
