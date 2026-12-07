@@ -49,7 +49,8 @@ jobs:
           test -f Capi/app/build.gradle || test -f Capi/app/build.gradle.kts
 
       - name: Apply requested app updates
-        run: patch -p2 --forward < patches/capi-update.patch
+        working-directory: Capi
+        run: patch -p2 --forward < ../patches/capi-update.patch
 
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
