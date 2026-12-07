@@ -13,7 +13,7 @@ main = "app/src/main/java/id/assifa/app/MainActivity.kt"
 edit(
     main,
     "import androidx.compose.animation.Crossfade\n",
-    "import androidx.compose.animation.Crossfade\nimport androidx.compose.animation.rememberSplineBasedDecay\nimport androidx.compose.animation.core.CubicBezierEasing\nimport androidx.compose.animation.core.tween\n",
+    "import androidx.compose.animation.Crossfade\nimport androidx.compose.animation.core.CubicBezierEasing\nimport androidx.compose.animation.core.tween\n",
     "Samsung-style motion imports"
 )
 
