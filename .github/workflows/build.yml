@@ -56,6 +56,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/ui_smooth_accessible.py
 
+      - name: Apply modern 3D design and responsive navigation
+        working-directory: Capi
+        run: python ../patches/ui_modern_3d.py
+
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
         with:
@@ -75,4 +79,3 @@ jobs:
           path: Capi/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
-
