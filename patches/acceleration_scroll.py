@@ -109,22 +109,33 @@ edit_section(B, "fun DiluarAturanScreen(", "fun UjiScreen(", "        LazyColumn
 edit(B, "        LazyColumn(\n            Modifier.weight(1f).fillMaxWidth(),\n            state = listState,", "        LazyColumn(\n            modifier = Modifier.weight(1f).fillMaxWidth().acceleratedListDrag(listState),\n            state = listState,\n            flingBehavior = rememberAcceleratedFlingBehavior(),", "Test chat accelerated scrolling")
 
 s = MAIN.read_text(encoding="utf-8")
-if "snapPositionalThreshold = 0.10f" in s:
-    s = s.replace("snapPositionalThreshold = 0.10f", "snapPositionalThreshold = 0.05f", 1)
-elif "snapPositionalThreshold = 0.05f" not in s:
-    raise SystemExit("ABORT: pager snap threshold anchor not found")
+# Earlier UI stages can leave either a tween or a spring and can use different
+# threshold values (0.14f, 0.10f, etc.). Match the actual pager block rather
+# than assuming one exact value from a previous stage.
+pager_start = s.find("flingBehavior = PagerDefaults.flingBehavior(")
+pager_end = s.find("beyondBoundsPageCount", pager_start)
+if pager_start < 0 or pager_end < 0:
+    raise SystemExit("ABORT: HorizontalPager flingBehavior section not found")
+pager = s[pager_start:pager_end]
 
-old_snap = """snapAnimationSpec = tween(
-                    durationMillis = 420,
-                    easing = CubicBezierEasing(0.05f, 0f, 0.133333f, 0.06f)
-                ),"""
-new_snap = """snapAnimationSpec = spring(
+import re
+pattern = r"snapAnimationSpec\\s*=\\s*(?:tween|spring)\\([\\s\\S]*?\\),\\s*snapPositionalThreshold\\s*=\\s*[0-9.]+f"
+updated, count = re.subn(
+    pattern,
+    """snapAnimationSpec = spring(
                     dampingRatio = 0.82f,
                     stiffness = 700f
-                ),"""
-if old_snap in s:
-    s = s.replace(old_snap, new_snap, 1)
-elif new_snap not in s:
-    raise SystemExit("ABORT: pager snap animation anchor not found")
+                ),
+                snapPositionalThreshold = 0.05f""",
+    pager,
+    count=1
+)
+if count != 1:
+    if "snapPositionalThreshold = 0.05f" in pager and "stiffness = 700f" in pager:
+        print("PASS: horizontal pager sensitivity already applied")
+    else:
+        raise SystemExit("ABORT: could not safely identify snap animation and threshold inside HorizontalPager")
+else:
+    s = s[:pager_start] + updated + s[pager_end:]
 MAIN.write_text(s, encoding="utf-8")
 print("PASS: horizontal pager threshold 0.05 and high-response spring")
