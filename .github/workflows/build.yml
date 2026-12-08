@@ -88,6 +88,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/ui_settings_accessibility.py
 
+      - name: Move notification tone choices and device import into popup
+        working-directory: Capi
+        run: python ../patches/ui_notification_tone_popup.py
+
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
         with:
