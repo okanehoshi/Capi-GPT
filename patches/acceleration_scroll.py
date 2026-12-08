@@ -119,7 +119,7 @@ if pager_start < 0 or pager_end < 0:
 pager = s[pager_start:pager_end]
 
 import re
-pattern = r"snapAnimationSpec\\s*=\\s*(?:tween|spring)\\([\\s\\S]*?\\),\\s*snapPositionalThreshold\\s*=\\s*[0-9.]+f"
+pattern = r"snapAnimationSpec\s*=\s*(?:tween|spring)\([\s\S]*?\),\s*snapPositionalThreshold\s*=\s*[0-9.]+f"
 updated, count = re.subn(
     pattern,
     """snapAnimationSpec = spring(
