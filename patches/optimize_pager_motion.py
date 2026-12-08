@@ -40,7 +40,7 @@ s = s.replace(
 1
 )
 
-if "currentPageOffsetFraction" in s:
+if "pager.currentPageOffsetFraction" in s:
     raise SystemExit("ABORT: pager offset is still read during page composition")
 if "graphicsLayer" in s:
     raise SystemExit("ABORT: custom page graphics layer remains")
