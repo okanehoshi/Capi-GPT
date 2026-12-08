@@ -33,18 +33,13 @@ import androidx.compose.animation.core.animateDecay
 import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import kotlin.math.abs
 
-private const val DRAG_GAIN = 5.0f
-private const val FLING_GAIN = 4.0f
+// Keep finger tracking native and 1:1. Only add a modest release momentum.
+private const val FLING_GAIN = 1.25f
 
 @Composable
 fun rememberAcceleratedFlingBehavior(): FlingBehavior {
@@ -69,19 +64,10 @@ fun rememberAcceleratedFlingBehavior(): FlingBehavior {
     }
 }
 
+// Intentionally do not inject extra raw deltas here. Compose's native
+// LazyList gesture pipeline owns drag direction, consumption and nesting.
 @Composable
-fun Modifier.acceleratedListDrag(state: LazyListState): Modifier {
-    val connection = remember(state) {
-        object : NestedScrollConnection {
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.Drag || abs(consumed.y) < 0.5f) return Offset.Zero
-                val extra = state.dispatchRawDelta(consumed.y * (DRAG_GAIN - 1f))
-                return Offset(x = 0f, y = extra)
-            }
-        }
-    }
-    return this.nestedScroll(connection)
-}
+fun Modifier.acceleratedListDrag(state: androidx.compose.foundation.lazy.LazyListState): Modifier = this
 """, encoding="utf-8")
 print("PASS: native accelerated drag and spline-decay engine")
 
