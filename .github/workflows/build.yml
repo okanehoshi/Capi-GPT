@@ -84,6 +84,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/optimize_pager_motion.py
 
+      - name: Use native inertial pager motion and avoid precomposing neighbor pages
+        working-directory: Capi
+        run: python ../patches/use_native_pager_defaults.py
+
       - name: Add replies while WhatsApp chat is open
         working-directory: Capi
         run: python ../patches/chat_accessibility.py
