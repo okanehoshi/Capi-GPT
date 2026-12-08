@@ -68,18 +68,6 @@ jobs:
         working-directory: Capi
         run: python ../patches/ui_samsung_motion.py
 
-      - name: Replace pager gestures and list fling engine
-        working-directory: Capi
-        run: python ../patches/ui_samsung_gesture_engine.py
-
-      - name: Rebuild all touch and scroll engines with Samsung-style controller
-        working-directory: Capi
-        run: python ../patches/samsung_touch_rebuild.py
-
-      - name: Restore native Compose gestures and smooth fling physics
-        working-directory: Capi
-        run: python ../patches/restore_native_gestures.py
-
       - name: Remove pager per-frame recomposition and tune fluid settling
         working-directory: Capi
         run: python ../patches/optimize_pager_motion.py
