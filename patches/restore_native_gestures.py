@@ -62,10 +62,10 @@ p.write_text(s, encoding="utf-8")
 for filename in ("ScreensA.kt", "ScreensB.kt"):
     p = ROOT / filename
     s = p.read_text(encoding="utf-8")
-    s, gesture_count = re.subn(r"\.samsungVerticalGestures\(samsungScrollState\\d+\)", "", s)
+    s, gesture_count = re.subn(r"\.samsungVerticalGestures\(samsungScrollState\d+\)", "", s)
     if gesture_count == 0:
         raise SystemExit(f"ABORT: no custom vertical gesture hooks found in {filename}")
-    s, disabled_count = re.subn(r"(?m)^(\\s*)userScrollEnabled = false,", r"\\1userScrollEnabled = true,", s)
+    s, disabled_count = re.subn(r"(?m)^(\s*)userScrollEnabled = false,", r"\1userScrollEnabled = true,", s)
     if disabled_count != gesture_count:
         raise SystemExit(
             f"ABORT: {filename}: found {gesture_count} custom gesture hooks "
