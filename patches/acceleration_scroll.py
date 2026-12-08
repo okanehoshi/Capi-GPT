@@ -74,7 +74,7 @@ pager_state = "    val pager = rememberPagerState(pageCount = { 5 })\n"
 pager_state_replacement = pager_state + """    val pagerBaseViewConfiguration = LocalViewConfiguration.current
     val pagerViewConfiguration = remember(pagerBaseViewConfiguration) {
         object : androidx.compose.ui.platform.ViewConfiguration by pagerBaseViewConfiguration {
-            override val touchSlop: Float = pagerBaseViewConfiguration.touchSlop * 0.08f
+            override val touchSlop: Float = pagerBaseViewConfiguration.touchSlop * 0.03f
         }
     }
 """
@@ -106,12 +106,14 @@ elif main.count("CompositionLocalProvider(LocalViewConfiguration provides pagerV
 # Native pager snapping remains in place; a damped spring prevents a rushed transition.
 main = main.replace("snapPositionalThreshold = 0.05f", "snapPositionalThreshold = 0.01f", 1)
 if main.count("PagerSnapDistance.atMost(1)") == 1:
-    main = main.replace("PagerSnapDistance.atMost(1)", "PagerSnapDistance.atMost(2)", 1)
-elif main.count("PagerSnapDistance.atMost(2)") != 1:
+    main = main.replace("PagerSnapDistance.atMost(1)", "PagerSnapDistance.atMost(3)", 1)
+elif main.count("PagerSnapDistance.atMost(2)") == 1:
+    main = main.replace("PagerSnapDistance.atMost(2)", "PagerSnapDistance.atMost(3)", 1)
+elif main.count("PagerSnapDistance.atMost(3)") != 1:
     raise SystemExit("ABORT: pager snap-distance anchor mismatch")
 MAIN.write_text(main, encoding="utf-8")
-print("PASS: horizontal pager touch slop reduced to 8% of Android default")
-print("PASS: pager snap threshold reduced to 1%; maximum two-page fling enabled")
+print("PASS: horizontal pager touch slop reduced to 3% of Android default")
+print("PASS: pager snap threshold reduced to 1%; maximum three-page fling enabled")
 
 SETTINGS.write_text(s, encoding="utf-8")
 print("PASS: settings touch slop reduced to 8% of Android default (high sensitivity)")
@@ -124,13 +126,13 @@ end = main.find("beyondBoundsPageCount", start)
 if start < 0 or end < 0:
     raise SystemExit("ABORT: HorizontalPager flingBehavior section not found")
 pager = main[start:end]
-if "snapPositionalThreshold = 0.01f" not in pager or "stiffness = 500f" not in pager:
+if "snapPositionalThreshold = 0.01f" not in pager or "stiffness = 800f" not in pager:
     pattern = r"snapAnimationSpec\s*=\s*(?:tween|spring)\([\s\S]*?\),\s*snapPositionalThreshold\s*=\s*[0-9.]+f"
     updated, count = re.subn(
         pattern,
         """snapAnimationSpec = spring(
-                    dampingRatio = 0.90f,
-                    stiffness = 500f
+                    dampingRatio = 0.85f,
+                    stiffness = 800f
                 ),
                 snapPositionalThreshold = 0.01f""",
         pager,
@@ -140,4 +142,4 @@ if "snapPositionalThreshold = 0.01f" not in pager or "stiffness = 500f" not in p
         raise SystemExit("ABORT: could not safely preserve horizontal pager tuning")
     main = main[:start] + updated + main[end:]
     MAIN.write_text(main, encoding="utf-8")
-print("PASS: horizontal pager uses a two-page maximum with controlled spring motion")
+print("PASS: horizontal pager uses a three-page maximum with a quicker, damped spring")
