@@ -3,11 +3,8 @@ from pathlib import Path
 main_path = Path("app/src/main/java/id/assifa/app/MainActivity.kt")
 s = main_path.read_text(encoding="utf-8")
 
-# Replace native horizontal drag with a one-pixel gesture recognizer.
-s = s.replace(
-    "import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior\n",
-    ""
-)
+# Use the existing five-page HorizontalPager, but route horizontal swipes
+# through a low-threshold recognizer. Vertical gestures remain untouched.
 imports = [
     "import androidx.compose.foundation.gestures.awaitEachGesture\n",
     "import androidx.compose.foundation.gestures.awaitFirstDown\n",
@@ -21,17 +18,15 @@ for imp in imports:
     if imp not in s:
         s = s.replace(anchor, anchor + imp, 1)
 
-s = s.replace(
-    "    val snapFlingBehavior = rememberSnapFlingBehavior(lazyListState = cardListState)\n",
-    ""
-)
-s = s.replace("            flingBehavior = snapFlingBehavior,\n", "")
+old_scroll = "            userScrollEnabled = openDay == null && !diluarOpen,\n"
+if s.count(old_scroll) != 1:
+    raise SystemExit(f"ABORT: expected one pager scroll flag, found {s.count(old_scroll)}")
+s = s.replace(old_scroll, "            userScrollEnabled = false,\n", 1)
 
-old = """            modifier = Modifier.weight(1f).fillMaxWidth()
-        ) {"""
-new = """            userScrollEnabled = false,
-            modifier = Modifier.weight(1f).fillMaxWidth()
-                .pointerInput(cardListState) {
+old_modifier = """            modifier = Modifier.weight(1f).fillMaxWidth()
+        ) { page ->"""
+new_modifier = """            modifier = Modifier.weight(1f).fillMaxWidth()
+                .pointerInput(pager) {
                     awaitEachGesture {
                         val down = awaitFirstDown(
                             requireUnconsumed = false,
@@ -62,30 +57,32 @@ new = """            userScrollEnabled = false,
                         } while (change.pressed)
 
                         if (horizontalDirection != 0) {
-                            val target = (cardListState.firstVisibleItemIndex +
-                                horizontalDirection).coerceIn(0, 4)
-                            if (target != cardListState.firstVisibleItemIndex) {
-                                cardListState.animateScrollToItem(target)
+                            val target = (pager.currentPage + horizontalDirection).coerceIn(0, 4)
+                            if (target != pager.currentPage) {
+                                pager.animateScrollToPage(target)
                             }
                         }
                     }
                 }
-        ) {"""
-if s.count(old) != 1:
-    raise SystemExit(f"ABORT: LazyRow modifier anchor mismatch ({s.count(old)})")
-s = s.replace(old, new, 1)
+        ) { page ->"""
+if s.count(old_modifier) != 1:
+    raise SystemExit(f"ABORT: pager modifier anchor mismatch ({s.count(old_modifier)})")
+s = s.replace(old_modifier, new_modifier, 1)
 
-if "rememberSnapFlingBehavior" in s or "flingBehavior = snapFlingBehavior" in s:
-    raise SystemExit("ABORT: old snap fling remains")
-if "abs(totalX) >= 1.0f" not in s or "userScrollEnabled = false" not in s:
-    raise SystemExit("ABORT: one-pixel gesture configuration missing")
+if "cardListState" in s or "userScrollEnabled = false,\n            userScrollEnabled" in s:
+    raise SystemExit("ABORT: stale card-list references or duplicate scroll flag")
+if "abs(totalX) >= 1.0f" not in s:
+    raise SystemExit("ABORT: one-pixel gesture threshold missing")
 if "abs(totalX) > kotlin.math.abs(totalY) * 1.25f" not in s:
     raise SystemExit("ABORT: horizontal direction guard missing")
-if "animateScrollToItem(target)" not in s:
-    raise SystemExit("ABORT: animated card transition missing")
+if "pager.animateScrollToPage(target)" not in s:
+    raise SystemExit("ABORT: animated pager transition missing")
+if "HorizontalPager(" not in s or "BottomBar(pager.currentPage)" not in s:
+    raise SystemExit("ABORT: expected existing pager and bottom navigation were not preserved")
 
 main_path.write_text(s, encoding="utf-8")
-print("PASS: one-pixel horizontal swipe threshold")
-print("PASS: one gesture advances exactly one card")
+print("PASS: existing five-page HorizontalPager preserved")
+print("PASS: one-pixel horizontal gesture threshold")
+print("PASS: one gesture advances exactly one page")
 print("PASS: vertical gestures remain unconsumed")
-print("PASS: card transitions animate smoothly")
+print("PASS: animated page transition")
