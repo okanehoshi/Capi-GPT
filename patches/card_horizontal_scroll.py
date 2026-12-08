@@ -5,16 +5,16 @@ s = main_path.read_text(encoding="utf-8")
 
 # Replace native horizontal drag with a one-pixel gesture recognizer.
 s = s.replace(
-    "import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior\\n",
+    "import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior\n",
     ""
 )
 imports = [
-    "import androidx.compose.foundation.gestures.awaitEachGesture\\n",
-    "import androidx.compose.foundation.gestures.awaitFirstDown\\n",
-    "import androidx.compose.ui.input.pointer.PointerEventPass\\n",
-    "import androidx.compose.ui.input.pointer.pointerInput\\n",
+    "import androidx.compose.foundation.gestures.awaitEachGesture\n",
+    "import androidx.compose.foundation.gestures.awaitFirstDown\n",
+    "import androidx.compose.ui.input.pointer.PointerEventPass\n",
+    "import androidx.compose.ui.input.pointer.pointerInput\n",
 ]
-anchor = "import androidx.compose.foundation.layout.Column\\n"
+anchor = "import androidx.compose.foundation.layout.Column\n"
 if anchor not in s:
     raise SystemExit("ABORT: layout import anchor missing")
 for imp in imports:
@@ -22,10 +22,10 @@ for imp in imports:
         s = s.replace(anchor, anchor + imp, 1)
 
 s = s.replace(
-    "    val snapFlingBehavior = rememberSnapFlingBehavior(lazyListState = cardListState)\\n",
+    "    val snapFlingBehavior = rememberSnapFlingBehavior(lazyListState = cardListState)\n",
     ""
 )
-s = s.replace("            flingBehavior = snapFlingBehavior,\\n", "")
+s = s.replace("            flingBehavior = snapFlingBehavior,\n", "")
 
 old = """            modifier = Modifier.weight(1f).fillMaxWidth()
         ) {"""
