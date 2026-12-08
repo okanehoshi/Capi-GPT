@@ -80,6 +80,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/chat_accessibility.py
 
+      - name: Add persistent welcome image picker
+        working-directory: Capi
+        run: python ../patches/welcome_image.py
+
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
         with:
