@@ -4,7 +4,7 @@ ROOT = Path("app/src/main/java/id/assifa/app")
 A, B = ROOT / "ScreensA.kt", ROOT / "ScreensB.kt"
 MAIN = ROOT / "MainActivity.kt"
 
-if (False)  # Always regenerate vertical scroll logic; horizontal pager settings remain idempotent.
+if False:  # Always regenerate vertical scroll logic; horizontal pager settings remain idempotent.
     print("PASS: accelerated scroll profile already applied")
     raise SystemExit(0)
 
