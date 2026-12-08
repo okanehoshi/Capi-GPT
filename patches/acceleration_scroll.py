@@ -102,12 +102,16 @@ if main.count(pager_close) == 1:
 elif main.count("CompositionLocalProvider(LocalViewConfiguration provides pagerViewConfiguration)") != 1:
     raise SystemExit("ABORT: HorizontalPager closing anchor mismatch")
 
-# A very small positional threshold lets a short, deliberate swipe settle on
-# the adjacent page. Keep the one-page snap limit to prevent accidental skips.
+# Keep short swipes responsive and allow a deliberate fling to cover up to two pages.
+# Native pager snapping remains in place; a damped spring prevents a rushed transition.
 main = main.replace("snapPositionalThreshold = 0.05f", "snapPositionalThreshold = 0.01f", 1)
+if main.count("PagerSnapDistance.atMost(1)") == 1:
+    main = main.replace("PagerSnapDistance.atMost(1)", "PagerSnapDistance.atMost(2)", 1)
+elif main.count("PagerSnapDistance.atMost(2)") != 1:
+    raise SystemExit("ABORT: pager snap-distance anchor mismatch")
 MAIN.write_text(main, encoding="utf-8")
 print("PASS: horizontal pager touch slop reduced to 8% of Android default")
-print("PASS: pager snap threshold reduced to 1%; native one-page swipe retained")
+print("PASS: pager snap threshold reduced to 1%; maximum two-page fling enabled")
 
 SETTINGS.write_text(s, encoding="utf-8")
 print("PASS: settings touch slop reduced to 8% of Android default (high sensitivity)")
@@ -120,13 +124,13 @@ end = main.find("beyondBoundsPageCount", start)
 if start < 0 or end < 0:
     raise SystemExit("ABORT: HorizontalPager flingBehavior section not found")
 pager = main[start:end]
-if "snapPositionalThreshold = 0.01f" not in pager or "stiffness = 700f" not in pager:
+if "snapPositionalThreshold = 0.01f" not in pager or "stiffness = 500f" not in pager:
     pattern = r"snapAnimationSpec\s*=\s*(?:tween|spring)\([\s\S]*?\),\s*snapPositionalThreshold\s*=\s*[0-9.]+f"
     updated, count = re.subn(
         pattern,
         """snapAnimationSpec = spring(
-                    dampingRatio = 0.82f,
-                    stiffness = 700f
+                    dampingRatio = 0.90f,
+                    stiffness = 500f
                 ),
                 snapPositionalThreshold = 0.01f""",
         pager,
@@ -136,4 +140,4 @@ if "snapPositionalThreshold = 0.01f" not in pager or "stiffness = 700f" not in p
         raise SystemExit("ABORT: could not safely preserve horizontal pager tuning")
     main = main[:start] + updated + main[end:]
     MAIN.write_text(main, encoding="utf-8")
-print("PASS: horizontal pager tuning preserved")
+print("PASS: horizontal pager uses a two-page maximum with controlled spring motion")
