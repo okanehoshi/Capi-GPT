@@ -47,24 +47,14 @@ old = '''                val dir = File(context.filesDir, "welcome-media").apply
                 if (old.isNotBlank() && old != target.absolutePath) runCatching { File(old).delete() }'''
 new = '''                val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
                 val ext = when (mime) { "image/png" -> "png"; "image/webp" -> "webp"; "image/gif" -> "gif"; else -> "jpg" }
-                val values = ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME, "assifa_welcome_\${System.currentTimeMillis()}.$ext")
-                    put(MediaStore.Images.Media.MIME_TYPE, mime)
-                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Assifa")
-                    put(MediaStore.Images.Media.IS_PENDING, 1)
-                }
-                val target = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                    ?: error("Tidak dapat membuat berkas gambar")
+                val dir = File(context.filesDir, "image-library").apply { mkdirs() }
+                val target = File(dir, "welcome_image.$ext")
                 context.contentResolver.openInputStream(uri)?.use { input ->
-                    context.contentResolver.openOutputStream(target)?.use { output -> input.copyTo(output) }
-                        ?: error("Tidak dapat menulis gambar")
+                    target.outputStream().use { output -> input.copyTo(output) }
                 } ?: error("Gambar sumber tidak dapat dibaca")
-                context.contentResolver.update(target, ContentValues().apply {
-                    put(MediaStore.Images.Media.IS_PENDING, 0)
-                }, null, null)
                 val old = savedWelcomeImage
-                Repo.setWelcomeImagePath(target.toString())
-                if (old.startsWith("content://")) runCatching { context.contentResolver.delete(Uri.parse(old), null, null) }'''
+                Repo.setWelcomeImagePath(target.absolutePath)
+                if (old.isNotBlank() && old != target.absolutePath) runCatching { File(old).delete() }'''
 if old in s: s = s.replace(old, new, 1)
 elif "MediaStore.Images.Media.RELATIVE_PATH" not in s: raise SystemExit("Image picker copy block missing")
 s = s.replace('''            if (savedWelcomeImage.isNotBlank() && File(savedWelcomeImage).exists()) {
@@ -279,7 +269,7 @@ class ChatAccessibilityService : AccessibilityService() {
             val fresh = rootInActiveWindow ?: return@postDelayed
             if (findAndClick(fresh, listOf("send", "kirim"))) {
                 Log.i(TAG, "Balasan teks dikirim")
-                if (includeImage && Repo.state.welcomeImagePath.startsWith("content://")) {
+                if (includeImage && Repo.state.welcomeImagePath.isNotBlank()) {
                     main.postDelayed({ attachWelcomeImage() }, 900L)
                 }
             } else Log.w(TAG, "Tombol kirim teks tidak ditemukan")
