@@ -33,13 +33,19 @@ import androidx.compose.animation.core.animateDecay
 import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import kotlin.math.abs
 
-// Keep finger tracking native and 1:1. Only add a modest release momentum.
-private const val FLING_GAIN = 1.25f
+// Amplify only the drag delta that reaches the list, preserving its sign.
+private const val DRAG_GAIN = 2.5f
+private const val FLING_GAIN = 1.8f
 
 @Composable
 fun rememberAcceleratedFlingBehavior(): FlingBehavior {
@@ -64,10 +70,21 @@ fun rememberAcceleratedFlingBehavior(): FlingBehavior {
     }
 }
 
-// Intentionally do not inject extra raw deltas here. Compose's native
-// LazyList gesture pipeline owns drag direction, consumption and nesting.
 @Composable
-fun Modifier.acceleratedListDrag(state: androidx.compose.foundation.lazy.LazyListState): Modifier = this
+fun Modifier.acceleratedListDrag(state: LazyListState): Modifier {
+    val connection = remember(state) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (source != NestedScrollSource.Drag || abs(available.y) < 0.01f) return Offset.Zero
+                // Consume the additional same-direction distance before the list
+                // handles the original delta. This avoids post-scroll feedback.
+                val extra = state.dispatchRawDelta(available.y * (DRAG_GAIN - 1f))
+                return Offset(x = 0f, y = extra)
+            }
+        }
+    }
+    return this.nestedScroll(connection)
+}
 """, encoding="utf-8")
 print("PASS: native accelerated drag and spline-decay engine")
 
