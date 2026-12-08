@@ -4,7 +4,7 @@ ROOT = Path("app/src/main/java/id/assifa/app")
 A, B = ROOT / "ScreensA.kt", ROOT / "ScreensB.kt"
 MAIN = ROOT / "MainActivity.kt"
 
-if (ROOT / "ScrollMotion.kt").exists() and "acceleratedListDrag" in A.read_text() and "acceleratedListDrag" in B.read_text() and "snapPositionalThreshold = 0.10f" in MAIN.read_text():
+if (ROOT / "ScrollMotion.kt").exists() and "acceleratedListDrag" in A.read_text() and "acceleratedListDrag" in B.read_text() and "snapPositionalThreshold = 0.05f" in MAIN.read_text() and "stiffness = 700f" in MAIN.read_text():
     print("PASS: accelerated scroll profile already applied")
     raise SystemExit(0)
 
@@ -109,9 +109,22 @@ edit_section(B, "fun DiluarAturanScreen(", "fun UjiScreen(", "        LazyColumn
 edit(B, "        LazyColumn(\n            Modifier.weight(1f).fillMaxWidth(),\n            state = listState,", "        LazyColumn(\n            modifier = Modifier.weight(1f).fillMaxWidth().acceleratedListDrag(listState),\n            state = listState,\n            flingBehavior = rememberAcceleratedFlingBehavior(),", "Test chat accelerated scrolling")
 
 s = MAIN.read_text(encoding="utf-8")
-if "snapPositionalThreshold = 0.14f" in s:
-    s = s.replace("snapPositionalThreshold = 0.14f", "snapPositionalThreshold = 0.10f", 1)
-elif "snapPositionalThreshold = 0.10f" not in s:
+if "snapPositionalThreshold = 0.10f" in s:
+    s = s.replace("snapPositionalThreshold = 0.10f", "snapPositionalThreshold = 0.05f", 1)
+elif "snapPositionalThreshold = 0.05f" not in s:
     raise SystemExit("ABORT: pager snap threshold anchor not found")
+
+old_snap = """snapAnimationSpec = tween(
+                    durationMillis = 420,
+                    easing = CubicBezierEasing(0.05f, 0f, 0.133333f, 0.06f)
+                )"""
+new_snap = """snapAnimationSpec = spring(
+                    dampingRatio = 0.82f,
+                    stiffness = 700f
+                )"""
+if old_snap in s:
+    s = s.replace(old_snap, new_snap, 1)
+elif new_snap not in s:
+    raise SystemExit("ABORT: pager snap animation anchor not found")
 MAIN.write_text(s, encoding="utf-8")
-print("PASS: horizontal pager threshold 0.10")
+print("PASS: horizontal pager threshold 0.05 and high-response spring")
