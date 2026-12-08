@@ -43,8 +43,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import kotlin.math.abs
 
-private const val DRAG_GAIN = 2.4f
-private const val FLING_GAIN = 2.6f
+private const val DRAG_GAIN = 5.0f
+private const val FLING_GAIN = 4.0f
 
 @Composable
 fun rememberAcceleratedFlingBehavior(): FlingBehavior {
