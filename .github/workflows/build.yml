@@ -92,6 +92,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/ui_notification_tone_popup.py
 
+      - name: Move permission prompts below battery settings
+        working-directory: Capi
+        run: python ../patches/ui_permission_settings.py
+
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
         with:
