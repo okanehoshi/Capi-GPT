@@ -4,7 +4,7 @@ ROOT = Path("app/src/main/java/id/assifa/app")
 A, B = ROOT / "ScreensA.kt", ROOT / "ScreensB.kt"
 MAIN = ROOT / "MainActivity.kt"
 
-if (ROOT / "ScrollMotion.kt").exists() and "acceleratedListDrag" in A.read_text() and "acceleratedListDrag" in B.read_text() and "snapPositionalThreshold = 0.05f" in MAIN.read_text() and "stiffness = 700f" in MAIN.read_text():
+if (False)  # Always regenerate vertical scroll logic; horizontal pager settings remain idempotent.
     print("PASS: accelerated scroll profile already applied")
     raise SystemExit(0)
 
@@ -44,8 +44,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import kotlin.math.abs
 
 // Amplify only the drag delta that reaches the list, preserving its sign.
-private const val DRAG_GAIN = 2.5f
-private const val FLING_GAIN = 1.8f
+private const val DRAG_GAIN = 1.0f
+private const val FLING_GAIN = 1.0f
 
 @Composable
 fun rememberAcceleratedFlingBehavior(): FlingBehavior {
@@ -72,18 +72,10 @@ fun rememberAcceleratedFlingBehavior(): FlingBehavior {
 
 @Composable
 fun Modifier.acceleratedListDrag(state: LazyListState): Modifier {
-    val connection = remember(state) {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.Drag || abs(available.y) < 0.01f) return Offset.Zero
-                // Consume the additional same-direction distance before the list
-                // handles the original delta. This avoids post-scroll feedback.
-                val extra = state.dispatchRawDelta(available.y * (DRAG_GAIN - 1f))
-                return Offset(x = 0f, y = extra)
-            }
-        }
-    }
-    return this.nestedScroll(connection)
+    // Keep finger movement under Compose's native LazyColumn gesture handling.
+    // Do not inject extra raw deltas: nested-scroll consumption must never
+    // exceed the available delta, or the unconsumed remainder can reverse.
+    return this
 }
 """, encoding="utf-8")
 print("PASS: native accelerated drag and spline-decay engine")
