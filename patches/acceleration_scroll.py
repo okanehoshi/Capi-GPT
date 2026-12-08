@@ -21,7 +21,7 @@ replacement = """    var toDelete by remember { mutableStateOf<CustomTone?>(null
     val baseViewConfiguration = LocalViewConfiguration.current
     val responsiveViewConfiguration = remember(baseViewConfiguration) {
         object : androidx.compose.ui.platform.ViewConfiguration by baseViewConfiguration {
-            override val touchSlop: Float = baseViewConfiguration.touchSlop * 0.08f
+            override val touchSlop: Float = 0.5f
         }
     }
 
@@ -48,4 +48,4 @@ elif s.count("CompositionLocalProvider(LocalViewConfiguration provides responsiv
 
 SETTINGS.write_text(s, encoding="utf-8")
 print("PASS: settings LazyColumn retains native drag, nested scroll, fling and TalkBack")
-print("PASS: settings touch slop reduced to 8% of Android default")
+print("PASS: settings touch slop set to 0.5 physical pixel")
