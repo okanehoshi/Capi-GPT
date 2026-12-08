@@ -120,7 +120,7 @@ end = main.find("beyondBoundsPageCount", start)
 if start < 0 or end < 0:
     raise SystemExit("ABORT: HorizontalPager flingBehavior section not found")
 pager = main[start:end]
-if "snapPositionalThreshold = 0.05f" not in pager or "stiffness = 700f" not in pager:
+if "snapPositionalThreshold = 0.01f" not in pager or "stiffness = 700f" not in pager:
     pattern = r"snapAnimationSpec\s*=\s*(?:tween|spring)\([\s\S]*?\),\s*snapPositionalThreshold\s*=\s*[0-9.]+f"
     updated, count = re.subn(
         pattern,
@@ -128,7 +128,7 @@ if "snapPositionalThreshold = 0.05f" not in pager or "stiffness = 700f" not in p
                     dampingRatio = 0.82f,
                     stiffness = 700f
                 ),
-                snapPositionalThreshold = 0.05f""",
+                snapPositionalThreshold = 0.01f""",
         pager,
         count=1
     )
