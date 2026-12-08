@@ -37,6 +37,10 @@ xml_dir.mkdir(parents=True, exist_ok=True)
 # Keep the access banner useful for both notification replies and open-chat text replies.
 p = root / "app/src/main/java/id/assifa/app/ScreensA.kt"
 s = p.read_text(encoding="utf-8")
+if "import android.provider.Settings" not in s:
+    if "import android.content.Intent" not in s:
+        raise SystemExit("ABORT: cannot safely add Settings import")
+    s = s.replace("import android.content.Intent", "import android.content.Intent\\nimport android.provider.Settings", 1)
 old_banner = '''fun AccessBanner(listenerOk: Boolean, onOpenAccess: () -> Unit) {
     if (listenerOk) return
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(P.accentSoft).padding(18.dp)) {
