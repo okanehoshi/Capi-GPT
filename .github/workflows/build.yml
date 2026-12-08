@@ -72,9 +72,13 @@ jobs:
         working-directory: Capi
         run: python ../patches/optimize_pager_motion.py
 
-      - name: Apply accelerated short-drag and inertial scrolling
+      - name: Apply accelerated settings scrolling
         working-directory: Capi
         run: python ../patches/acceleration_scroll.py
+
+      - name: Replace horizontal pager with card-style snap scrolling
+        working-directory: Capi
+        run: python ../patches/card_horizontal_scroll.py
 
       - name: Add replies while WhatsApp chat is open
         working-directory: Capi
