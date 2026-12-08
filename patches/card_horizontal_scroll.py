@@ -51,7 +51,7 @@ new_modifier = """            modifier = Modifier.weight(1f).fillMaxWidth()
                             previousY = change.position.y
 
                             if (horizontalDirection == 0 &&
-                                kotlin.math.abs(totalX) >= 1.0f &&
+                                kotlin.math.abs(totalX) >= 1.5f &&
                                 kotlin.math.abs(totalX) > kotlin.math.abs(totalY) * 1.25f
                             ) {
                                 horizontalDirection = if (totalX < 0f) 1 else -1
@@ -66,8 +66,8 @@ new_modifier = """            modifier = Modifier.weight(1f).fillMaxWidth()
                                     pager.animateScrollToPage(
                                         target,
                                         animationSpec = tween(
-                                            durationMillis = 420,
-                                            easing = CubicBezierEasing(0.05f, 0f, 0.133333f, 0.06f)
+                                            durationMillis = 260,
+                                            easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
                                         )
                                     )
                                 }
@@ -82,8 +82,8 @@ s = s.replace(old_modifier, new_modifier, 1)
 
 if "cardListState" in s or "userScrollEnabled = false,\n            userScrollEnabled" in s:
     raise SystemExit("ABORT: stale card-list references or duplicate scroll flag")
-if "abs(totalX) >= 1.0f" not in s:
-    raise SystemExit("ABORT: one-pixel gesture threshold missing")
+if "abs(totalX) >= 1.5f" not in s:
+    raise SystemExit("ABORT: one-and-a-half-pixel gesture threshold missing")
 if "abs(totalX) > kotlin.math.abs(totalY) * 1.25f" not in s:
     raise SystemExit("ABORT: horizontal direction guard missing")
 if "scope.launch {" not in s or "pager.animateScrollToPage(" not in s:
