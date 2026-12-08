@@ -27,7 +27,7 @@ replacement = """    var toDelete by remember { mutableStateOf<CustomTone?>(null
     val baseViewConfiguration = LocalViewConfiguration.current
     val responsiveViewConfiguration = remember(baseViewConfiguration) {
         object : androidx.compose.ui.platform.ViewConfiguration by baseViewConfiguration {
-            override val touchSlop: Float = baseViewConfiguration.touchSlop * 0.45f
+            override val touchSlop: Float = baseViewConfiguration.touchSlop * 0.08f
         }
     }
 
@@ -55,7 +55,7 @@ elif s.count("CompositionLocalProvider(LocalViewConfiguration provides responsiv
     raise SystemExit("ABORT: settings provider closing anchor mismatch")
 
 SETTINGS.write_text(s, encoding="utf-8")
-print("PASS: settings touch slop reduced to 45% of Android default")
+print("PASS: settings touch slop reduced to 8% of Android default (high sensitivity)")
 print("PASS: native LazyColumn drag, nested scroll, fling, and TalkBack semantics retained")
 
 # Preserve the previously approved horizontal pager tuning unchanged.
