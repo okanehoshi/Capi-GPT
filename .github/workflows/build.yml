@@ -80,22 +80,9 @@ jobs:
         working-directory: Capi
         run: python ../patches/chat_accessibility.py
 
-      - name: Add persistent welcome image picker
-        working-directory: Capi
-        run: python ../patches/welcome_image.py
-
-      - name: Repair WhatsApp chat service and image sending
+      - name: Repair WhatsApp text chat service
         working-directory: Capi
         run: python ../patches/runtime_repair.py
-
-      - name: Attach private image through notification reply
-        working-directory: Capi
-        run: python ../patches/notification_image_reply.py
-
-
-      - name: Restrict welcome image to welcome replies only
-        working-directory: Capi
-        run: python ../patches/fix_welcome_image_scope.py
 
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
