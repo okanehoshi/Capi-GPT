@@ -7,7 +7,7 @@ s = service_path.read_text(encoding='utf-8')
 for imp in ('import android.net.Uri', 'import java.io.File', 'import androidx.core.content.FileProvider'):
     if imp not in s:
         anchor = 'import android.os.Bundle'
-        s = s.replace(anchor, anchor + '\\n' + imp, 1)
+        s = s.replace(anchor, anchor + '\n' + imp, 1)
 
 old = '''    private fun sendReply(action: Notification.Action, reply: String): Boolean {
         val inputs = action.remoteInputs ?: return false
