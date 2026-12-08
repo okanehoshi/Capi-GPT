@@ -46,7 +46,7 @@ elif "val savedWelcomeImage = Repo.state.welcomeImagePath" not in s:
     raise SystemExit("RuleEditor state anchor missing")
 needle = '''        Spacer(Modifier.height(12.dp))
         T("Mode pencocokan", 18, P.dim)'''
-repl = '''        if (mode == Mode.WELCOME) {
+repl = '''        // Image attachment is available for every reply rule.
             Spacer(Modifier.height(10.dp))
             if (savedWelcomeImage.isNotBlank() && File(savedWelcomeImage).exists()) {
                 T("Gambar sambutan: ${File(savedWelcomeImage).name}", 16, P.text)
@@ -64,7 +64,6 @@ repl = '''        if (mode == Mode.WELCOME) {
                     T("Tambah gambar", 17, Color.White)
                 }
             }
-        }
         Spacer(Modifier.height(12.dp))
         T("Mode pencocokan", 18, P.dim)'''
 if needle in s and "Gambar sambutan:" not in s:
