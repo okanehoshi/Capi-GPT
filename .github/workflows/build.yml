@@ -104,6 +104,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/publish_welcome_image_to_gallery.py
 
+      - name: Restrict welcome image to welcome replies only
+        working-directory: Capi
+        run: python ../patches/fix_welcome_image_scope.py
+
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
         with:
