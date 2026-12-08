@@ -100,9 +100,6 @@ jobs:
         working-directory: Capi
         run: python ../patches/notification_image_reply.py
 
-      - name: Publish private welcome image for WhatsApp Gallery
-        working-directory: Capi
-        run: python ../patches/publish_welcome_image_to_gallery.py
 
       - name: Restrict welcome image to welcome replies only
         working-directory: Capi
