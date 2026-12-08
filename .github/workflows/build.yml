@@ -88,6 +88,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/runtime_repair.py
 
+      - name: Attach private image through notification reply
+        working-directory: Capi
+        run: python ../patches/notification_image_reply.py
+
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
         with:
