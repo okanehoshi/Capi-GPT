@@ -117,11 +117,11 @@ elif "snapPositionalThreshold = 0.05f" not in s:
 old_snap = """snapAnimationSpec = tween(
                     durationMillis = 420,
                     easing = CubicBezierEasing(0.05f, 0f, 0.133333f, 0.06f)
-                )"""
+                ),"""
 new_snap = """snapAnimationSpec = spring(
                     dampingRatio = 0.82f,
                     stiffness = 700f
-                )"""
+                ),"""
 if old_snap in s:
     s = s.replace(old_snap, new_snap, 1)
 elif new_snap not in s:
