@@ -54,9 +54,11 @@ fun rememberAcceleratedFlingBehavior(): FlingBehavior {
             override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
                 if (abs(initialVelocity) < 1f) return initialVelocity
                 var remainingVelocity = initialVelocity
+                var previousValue = 0f
                 AnimationState(initialValue = 0f, initialVelocity = initialVelocity * FLING_GAIN)
                     .animateDecay(decay) {
-                        val delta = value - lastValue
+                        val delta = value - previousValue
+                        previousValue = value
                         val consumed = scrollBy(delta)
                         remainingVelocity = velocity
                         if (abs(delta - consumed) > 0.5f) cancelAnimation()
@@ -72,7 +74,7 @@ fun Modifier.acceleratedListDrag(state: LazyListState): Modifier {
     val connection = remember(state) {
         object : NestedScrollConnection {
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput || abs(consumed.y) < 0.5f) return Offset.Zero
+                if (source != NestedScrollSource.Drag || abs(consumed.y) < 0.5f) return Offset.Zero
                 val extra = state.dispatchRawDelta(consumed.y * (DRAG_GAIN - 1f))
                 return Offset(x = 0f, y = extra)
             }
