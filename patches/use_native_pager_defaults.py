@@ -6,7 +6,6 @@ s = p.read_text()
 for line in [
     "import androidx.compose.foundation.pager.PagerDefaults\n",
     "import androidx.compose.foundation.pager.PagerSnapDistance\n",
-    "import androidx.compose.animation.core.spring\n",
 ]:
     s = s.replace(line, "")
 
