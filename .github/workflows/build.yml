@@ -76,6 +76,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/samsung_touch_rebuild.py
 
+      - name: Add replies while WhatsApp chat is open
+        working-directory: Capi
+        run: python ../patches/chat_accessibility.py
+
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
         with:
