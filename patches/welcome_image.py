@@ -49,7 +49,7 @@ needle = '''        Spacer(Modifier.height(12.dp))
 repl = '''        // Image attachment is available for every reply rule.
             Spacer(Modifier.height(10.dp))
             if (savedWelcomeImage.isNotBlank() && File(savedWelcomeImage).exists()) {
-                T("Gambar sambutan: ${File(savedWelcomeImage).name}", 16, P.text)
+                T("Gambar balasan: ${File(savedWelcomeImage).name}", 16, P.text)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { imagePicker.launch(arrayOf("image/*")) }, colors = ButtonDefaults.buttonColors(containerColor = P.accent)) {
                         T("Ganti gambar", 16, Color.White)
@@ -66,7 +66,7 @@ repl = '''        // Image attachment is available for every reply rule.
             }
         Spacer(Modifier.height(12.dp))
         T("Mode pencocokan", 18, P.dim)'''
-if needle in s and "Gambar sambutan:" not in s:
+if needle in s and "Gambar balasan:" not in s:
     s = s.replace(needle, repl)
 elif "Tambah gambar" not in s:
     raise SystemExit("RuleEditor UI anchor missing")
