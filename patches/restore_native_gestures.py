@@ -66,10 +66,11 @@ for filename in ("ScreensA.kt", "ScreensB.kt"):
     if gesture_count == 0:
         raise SystemExit(f"ABORT: no custom vertical gesture hooks found in {filename}")
     s, disabled_count = re.subn(r"(?m)^(\s*)userScrollEnabled = false,", r"\1userScrollEnabled = true,", s)
-    if disabled_count != gesture_count:
+    expected_disabled = gesture_count + (1 if filename == "ScreensB.kt" else 0)
+    if disabled_count != expected_disabled:
         raise SystemExit(
-            f"ABORT: {filename}: found {gesture_count} custom gesture hooks "
-            f"but {disabled_count} disabled LazyColumn scroll flags"
+            f"ABORT: {filename}: expected {expected_disabled} disabled LazyColumn "
+            f"scroll flags for {gesture_count} gesture hooks, found {disabled_count}"
         )
     p.write_text(s, encoding="utf-8")
     print(f"Restored native LazyColumn scrolling in {filename}: {gesture_count} lists")
@@ -77,7 +78,7 @@ for filename in ("ScreensA.kt", "ScreensB.kt"):
 # The message-test list uses a shared listState rather than samsungScrollStateN.
 p = ROOT / "ScreensB.kt"
 s = p.read_text(encoding="utf-8")
-old = "modifier = (Modifier.weight(1f).fillMaxWidth()).samsungVerticalGestures(listState),\n            userScrollEnabled = false,"
+old = "modifier = (Modifier.weight(1f).fillMaxWidth()).samsungVerticalGestures(listState),\n            userScrollEnabled = true,"
 new = "modifier = Modifier.weight(1f).fillMaxWidth(),\n            userScrollEnabled = true,"
 if s.count(old) != 1:
     raise SystemExit("ABORT: message-test list gesture anchor not found exactly once")
