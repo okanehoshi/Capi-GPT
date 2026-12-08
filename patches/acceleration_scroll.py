@@ -65,12 +65,12 @@ main_imports = [
 ]
 for imp in main_imports:
     if imp not in main:
-        anchor = "import androidx.compose.runtime.Composable\\n"
+        anchor = "import androidx.compose.runtime.Composable\n"
         if anchor not in main:
             raise SystemExit("ABORT: MainActivity Compose import anchor missing")
-        main = main.replace(anchor, anchor + imp + "\\n", 1)
+        main = main.replace(anchor, anchor + imp + "\n", 1)
 
-pager_state = "    val pager = rememberPagerState(pageCount = { 5 })\\n"
+pager_state = "    val pager = rememberPagerState(pageCount = { 5 })\n"
 pager_state_replacement = pager_state + """    val pagerBaseViewConfiguration = LocalViewConfiguration.current
     val pagerViewConfiguration = remember(pagerBaseViewConfiguration) {
         object : androidx.compose.ui.platform.ViewConfiguration by pagerBaseViewConfiguration {
@@ -83,7 +83,7 @@ if main.count(pager_state) == 1:
 elif main.count("pagerBaseViewConfiguration.touchSlop * 0.08f") != 1:
     raise SystemExit("ABORT: HorizontalPager state anchor mismatch")
 
-pager_open = "        HorizontalPager(\\n"
+pager_open = "        HorizontalPager(\n"
 provider_open = """        CompositionLocalProvider(LocalViewConfiguration provides pagerViewConfiguration) {
         HorizontalPager(
 """
