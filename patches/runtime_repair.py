@@ -185,7 +185,7 @@ class ChatAccessibilityService : AccessibilityService() {
         val result = Engine.decide(text, isNew) ?: return
         lastHandledAt = now
         Log.i(TAG, "Pesan masuk terdeteksi; sumber balasan=\${result.source}")
-        main.postDelayed({ sendIntoOpenChat(result.text, result.source == "Pesan sambutan") },
+        main.postDelayed({ sendIntoOpenChat(result.text, true) },
             result.delayMs.coerceAtLeast(350L))
     }
 
