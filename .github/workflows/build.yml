@@ -80,6 +80,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/restore_native_gestures.py
 
+      - name: Remove pager per-frame recomposition and tune fluid settling
+        working-directory: Capi
+        run: python ../patches/optimize_pager_motion.py
+
       - name: Add replies while WhatsApp chat is open
         working-directory: Capi
         run: python ../patches/chat_accessibility.py
