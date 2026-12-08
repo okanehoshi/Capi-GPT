@@ -3,8 +3,8 @@ from pathlib import Path
 main_path = Path("app/src/main/java/id/assifa/app/MainActivity.kt")
 s = main_path.read_text(encoding="utf-8")
 
-# Use the existing five-page HorizontalPager, but route horizontal swipes
-# through a low-threshold recognizer. Vertical gestures remain untouched.
+# Use the existing five-page HorizontalPager and the composition coroutine
+# scope for its suspend animation. Pointer event scope must not call it directly.
 imports = [
     "import androidx.compose.foundation.gestures.awaitEachGesture\n",
     "import androidx.compose.foundation.gestures.awaitFirstDown\n",
@@ -17,6 +17,9 @@ if anchor not in s:
 for imp in imports:
     if imp not in s:
         s = s.replace(anchor, anchor + imp, 1)
+
+if "val scope = rememberCoroutineScope()" not in s:
+    raise SystemExit("ABORT: expected existing composition coroutine scope missing")
 
 old_scroll = "            userScrollEnabled = openDay == null && !diluarOpen,\n"
 if s.count(old_scroll) != 1:
@@ -59,7 +62,15 @@ new_modifier = """            modifier = Modifier.weight(1f).fillMaxWidth()
                         if (horizontalDirection != 0) {
                             val target = (pager.currentPage + horizontalDirection).coerceIn(0, 4)
                             if (target != pager.currentPage) {
-                                pager.animateScrollToPage(target)
+                                scope.launch {
+                                    pager.animateScrollToPage(
+                                        target,
+                                        animationSpec = tween(
+                                            durationMillis = 420,
+                                            easing = CubicBezierEasing(0.05f, 0f, 0.133333f, 0.06f)
+                                        )
+                                    )
+                                }
                             }
                         }
                     }
@@ -75,8 +86,8 @@ if "abs(totalX) >= 1.0f" not in s:
     raise SystemExit("ABORT: one-pixel gesture threshold missing")
 if "abs(totalX) > kotlin.math.abs(totalY) * 1.25f" not in s:
     raise SystemExit("ABORT: horizontal direction guard missing")
-if "pager.animateScrollToPage(target)" not in s:
-    raise SystemExit("ABORT: animated pager transition missing")
+if "scope.launch {" not in s or "pager.animateScrollToPage(" not in s:
+    raise SystemExit("ABORT: animation is not launched from composition coroutine scope")
 if "HorizontalPager(" not in s or "BottomBar(pager.currentPage)" not in s:
     raise SystemExit("ABORT: expected existing pager and bottom navigation were not preserved")
 
@@ -85,4 +96,4 @@ print("PASS: existing five-page HorizontalPager preserved")
 print("PASS: one-pixel horizontal gesture threshold")
 print("PASS: one gesture advances exactly one page")
 print("PASS: vertical gestures remain unconsumed")
-print("PASS: animated page transition")
+print("PASS: animation launched from composition coroutine scope")
