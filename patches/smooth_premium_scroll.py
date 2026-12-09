@@ -30,7 +30,10 @@ s = s[:start] + new_header + s[end:]
 
 old_nav = '''                pager.animateScrollToPage(
                     it,
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 500f)
+                    animationSpec = tween(
+                        durationMillis = 420,
+                        easing = CubicBezierEasing(0.05f, 0f, 0.133333f, 0.06f)
+                    )
                 )'''
 if s.count(old_nav) != 1:
     raise SystemExit(f"ABORT: bottom bar animation anchor mismatch ({s.count(old_nav)})")
@@ -41,10 +44,10 @@ s = s.replace(old_nav, '''                pager.animateScrollToPage(
 
 # Remove obsolete imports left behind by the former custom gesture detector.
 for imp in [
-    "import androidx.compose.foundation.gestures.awaitEachGesture\\n",
-    "import androidx.compose.foundation.gestures.awaitFirstDown\\n",
-    "import androidx.compose.ui.input.pointer.PointerEventPass\\n",
-    "import androidx.compose.ui.input.pointer.pointerInput\\n",
+    "import androidx.compose.foundation.gestures.awaitEachGesture\n",
+    "import androidx.compose.foundation.gestures.awaitFirstDown\n",
+    "import androidx.compose.ui.input.pointer.PointerEventPass\n",
+    "import androidx.compose.ui.input.pointer.pointerInput\n",
 ]:
     s = s.replace(imp, "")
 
