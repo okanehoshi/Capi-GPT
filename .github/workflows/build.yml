@@ -100,6 +100,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/ui_permission_settings.py
 
+      - name: Apply smooth premium scrolling
+        working-directory: Capi
+        run: python ../patches/smooth_premium_scroll.py
+
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
         with:
