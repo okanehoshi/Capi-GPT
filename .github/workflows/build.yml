@@ -1,3 +1,4 @@
+# Rebuild trigger: verify smooth premium scrolling patch on current Capi source
 name: Build Capi APK
 
 on:
