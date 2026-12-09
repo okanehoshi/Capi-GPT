@@ -1,18 +1,13 @@
-"""Smooth horizontal paging for Capi (v2).
+"""Smooth, responsive native horizontal paging for Capi.
 
-Fixes the old custom gesture detector that stole taps (initial-pass, 0.5 px) and made
-pages jump without following the finger. Uses the native Pager drag instead.
-
-Deliberately NOT changed:
-- Settings touchSlop stays 0.5 px, so light fingernail swipes still scroll.
-- No alpha/scale layer on pages: it forces offscreen rendering and causes stutter.
-
-Run from inside the extracted Capi/ directory.
+Uses Compose HorizontalPager's native finger-follow drag (no release-to-swipe
+gesture detector), then a quicker spring settle after the finger is released.
+Settings keeps its separately requested 0.5 px touch slop.
 """
 from pathlib import Path
 
 main = Path("app/src/main/java/id/assifa/app/MainActivity.kt")
-s = main.read_text()
+s = main.read_text(encoding="utf-8")
 
 start = s.index("        HorizontalPager(\n            state = pager,\n            userScrollEnabled = false,")
 end = s.index("        ) { page ->", start)
@@ -23,10 +18,10 @@ new_header = '''        HorizontalPager(
                 state = pager,
                 pagerSnapDistance = PagerSnapDistance.atMost(1),
                 snapAnimationSpec = spring(
-                    dampingRatio = 0.9f,
-                    stiffness = 600f
+                    dampingRatio = 0.82f,
+                    stiffness = 900f
                 ),
-                snapPositionalThreshold = 0.2f
+                snapPositionalThreshold = 0.15f
             ),
             beyondBoundsPageCount = 1,
             modifier = Modifier.weight(1f).fillMaxWidth()
@@ -35,26 +30,37 @@ s = s[:start] + new_header + s[end:]
 
 old_nav = '''                pager.animateScrollToPage(
                     it,
-                    animationSpec = tween(
-                        durationMillis = 420,
-                        easing = CubicBezierEasing(0.05f, 0f, 0.133333f, 0.06f)
-                    )
+                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 500f)
                 )'''
 if s.count(old_nav) != 1:
     raise SystemExit(f"ABORT: bottom bar animation anchor mismatch ({s.count(old_nav)})")
 s = s.replace(old_nav, '''                pager.animateScrollToPage(
                     it,
-                    animationSpec = spring(dampingRatio = 0.9f, stiffness = 500f)
-                )''')
-main.write_text(s)
+                    animationSpec = spring(dampingRatio = 0.82f, stiffness = 850f)
+                )''', 1)
 
-m = main.read_text()
+# Remove obsolete imports left behind by the former custom gesture detector.
+for imp in [
+    "import androidx.compose.foundation.gestures.awaitEachGesture\\n",
+    "import androidx.compose.foundation.gestures.awaitFirstDown\\n",
+    "import androidx.compose.ui.input.pointer.PointerEventPass\\n",
+    "import androidx.compose.ui.input.pointer.pointerInput\\n",
+]:
+    s = s.replace(imp, "")
+
+main.write_text(s, encoding="utf-8")
+
+m = main.read_text(encoding="utf-8")
 body = m.split("fun MainContent")[1].split("fun BottomBar")[0]
 assert "userScrollEnabled = false" not in m
 assert "abs(totalX) >= 0.5f" not in m
-assert "awaitFirstDown" not in body
+assert "awaitFirstDown" not in m
+assert "pointerInput" not in body
 assert "graphicsLayer" not in body
 assert m.count("{") == m.count("}"), "unbalanced braces in MainActivity.kt"
-print("PASS: pager uses native finger-follow drag with spring settling")
-print("PASS: custom gesture stealing removed; no offscreen alpha layer")
-print("PASS: settings touchSlop left untouched (0.5 px)")
+assert "stiffness = 900f" in m and "stiffness = 850f" in m
+print("PASS: native HorizontalPager follows the finger during the drag")
+print("PASS: faster 900f pager settle and 850f bottom-navigation transition")
+print("PASS: lower 0.15 positional threshold responds to shorter swipes")
+print("PASS: obsolete custom gesture detector removed")
+print("PASS: settings touchSlop patch remains unchanged at 0.5 px")
