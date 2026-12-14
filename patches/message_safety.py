@@ -47,7 +47,7 @@ object IncomingReplyGate {
 ''', encoding="utf-8")
 
 listener = ROOT / "AssifaListenerService.kt"
-// Hapus cooldown global agar pesan kedua yang berbeda tetap diproses.
+# Hapus cooldown global agar pesan kedua yang berbeda tetap diproses.
 sub_once(listener,
     r'        if \(now - lastOrPending < COOLDOWN_MS\) return\n',
     '''        // Pesan baru tetap diproses; duplikasi identik ditangani IncomingReplyGate.
