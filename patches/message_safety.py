@@ -47,10 +47,15 @@ object IncomingReplyGate {
 ''', encoding="utf-8")
 
 listener = ROOT / "AssifaListenerService.kt"
+// Hapus cooldown global agar pesan kedua yang berbeda tetap diproses.
+sub_once(listener,
+    r'        if \(now - lastOrPending < COOLDOWN_MS\) return\n',
+    '''        // Pesan baru tetap diproses; duplikasi identik ditangani IncomingReplyGate.
+''')
 sub_once(listener,
     r'        val result = Engine\.decide\(text, isNew\) \?: return\n        if \(result\.auto && now - \(lastAutoAt\[sender\] \?: 0L\) < AUTO_COOLDOWN_MS\) return\n',
     '''        val result = Engine.decide(text, isNew) ?: return
-        if (result.auto && now - (lastAutoAt[sender] ?: 0L) < AUTO_COOLDOWN_MS) return
+        // Tidak ada cooldown per pengirim untuk pesan baru di luar aturan.
         val gateToken = IncomingReplyGate.claim(this, sender, text) ?: return
 ''')
 sub_once(listener,
