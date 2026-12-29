@@ -125,6 +125,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/one_shot_schedule_auto_off.py
 
+      - name: Remove schedule screen explanatory and per-day captions
+        working-directory: Capi
+        run: python ../patches/remove_schedule_explanations.py
+
       - name: Fix import crash and safely handle missing schedule alarms
         working-directory: Capi
         run: python ../patches/fix_import_crash.py
