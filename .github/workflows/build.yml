@@ -121,6 +121,10 @@ jobs:
         working-directory: Capi
         run: python ../patches/edit_stop_command.py
 
+      - name: Add one-shot automatic schedule switch-off
+        working-directory: Capi
+        run: python ../patches/one_shot_schedule_auto_off.py
+
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
         with:
