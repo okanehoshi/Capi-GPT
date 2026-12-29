@@ -1,4 +1,4 @@
-# Rebuild trigger: inspect source before applying patches for keyboard focus repair
+# Rebuild trigger: add editable Stop commands to Capi
 name: Build Capi APK
 
 on:
@@ -116,6 +116,10 @@ jobs:
       - name: Harden WhatsApp duplicate replies and chat switching
         working-directory: Capi
         run: python ../patches/message_safety.py
+
+      - name: Add editing for existing Stop commands
+        working-directory: Capi
+        run: python ../patches/edit_stop_command.py
 
       - name: Upload extracted project for source review
         uses: actions/upload-artifact@v4
