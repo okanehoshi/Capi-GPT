@@ -1,4 +1,4 @@
-# Rebuild trigger: verify smooth premium scrolling patch on current Capi source
+# Rebuild trigger: inspect source before applying patches for keyboard focus repair
 name: Build Capi APK
 
 on:
@@ -48,6 +48,14 @@ jobs:
           unzip -q Capi.zip
           test -d Capi
           test -f Capi/app/build.gradle || test -f Capi/app/build.gradle.kts
+
+      - name: Upload pristine project for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: Capi-pristine-source
+          path: Capi/
+          include-hidden-files: true
+          retention-days: 3
 
       - name: Apply requested app updates
         working-directory: Capi
