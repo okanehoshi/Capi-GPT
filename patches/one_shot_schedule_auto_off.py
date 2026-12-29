@@ -20,6 +20,15 @@ if needle not in s:
     raise SystemExit("Repo.update anchor not found")
 if "ScheduleAlarmManager.sync(it, n)" not in s:
     s = s.replace(needle, replacement)
+init_anchor = """        state = load()
+"""
+init_replacement = """        state = load()
+        ScheduleAlarmManager.sync(ctx!!, state)
+"""
+if "ScheduleAlarmManager.sync(ctx!!, state)" not in s:
+    if init_anchor not in s:
+        raise SystemExit("Repo.init anchor not found")
+    s = s.replace(init_anchor, init_replacement, 1)
 models.write_text(s)
 
 manifest = Path("app/src/main/AndroidManifest.xml")
