@@ -53,56 +53,6 @@ if ".ScheduleAlarmReceiver" not in m:
     m = m.replace("    </application>", receiver + "    </application>")
 manifest.write_text(m)
 
-settings = Path("app/src/main/java/id/assifa/app/ScreensB.kt")
-u = settings.read_text()
-anchor = """        item {
-            Section("Pengaturan baterai") {
-"""
-section = """        item {
-            val alarmManager = ctx.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
-            val exactAllowed = android.os.Build.VERSION.SDK_INT < 31 || alarmManager.canScheduleExactAlarms()
-            Section("Otomatis mematikan jadwal") {
-                T(
-                    if (exactAllowed)
-                        "Izin alarm tepat sudah aktif. Setiap saklar jam akan otomatis OFF saat waktu jadwalnya tiba."
-                    else
-                        "Agar saklar jadwal otomatis OFF tepat pada waktunya, aktifkan izin Alarm dan pengingat tepat di pengaturan Android.",
-                    16, P.dim
-                )
-                if (!exactAllowed) {
-                    Spacer(Modifier.height(8.dp))
-                    Button(
-                        onClick = {
-                            try {
-                                ctx.startActivity(
-                                    android.content.Intent(
-                                        android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                        android.net.Uri.parse("package:" + ctx.packageName)
-                                    ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                            } catch (_: Exception) {
-                                ctx.startActivity(
-                                    android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                        android.net.Uri.parse("package:" + ctx.packageName))
-                                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                                )
-                            }
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = P.accent)
-                    ) { T("Aktifkan izin alarm tepat", 17, Color.White) }
-                }
-            }
-        }
-
-        item {
-            Section("Pengaturan baterai") {
-"""
-if 'Section("Otomatis mematikan jadwal")' not in u:
-    if anchor not in u:
-        raise SystemExit("Settings insertion anchor not found")
-    u = u.replace(anchor, section, 1)
-settings.write_text(u)
-
 alarm = Path("app/src/main/java/id/assifa/app/ScheduleAlarm.kt")
 alarm.write_text(r'''package id.assifa.app
 
