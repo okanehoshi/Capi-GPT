@@ -57,8 +57,8 @@ new_dialog = '''    if (showAdd) AddStopDialog({ showAdd = false }) { n, m -> Re
 @Composable
 fun AddStopDialog(
     onDismiss: () -> Unit,
-    onOk: (String, String) -> Unit,
-    initial: StopCmd? = null
+    initial: StopCmd? = null,
+    onOk: (String, String) -> Unit
 ) {
     var name by remember(initial?.id) { mutableStateOf(initial?.name.orEmpty()) }
     var msg by remember(initial?.id) { mutableStateOf(initial?.message.orEmpty()) }
